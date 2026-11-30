@@ -6,19 +6,18 @@ from sklearn.linear_model import LinearRegression
 
 from app.modules.predictions.schemas import Prediction
 
-MODEL_VERSION = "lineal_comparable_v2"
-MAX_WEEKS = 12
+MODEL_VERSION = "lineal_semanal_v3"
 MAX_LOAD = 600
 
 
 class PredictorCarga(ABC):
     @abstractmethod
-    def predecir(self, historial: list[dict], meta: float | None = None) -> Prediction:
+    def predecir(self, historial: list[dict]) -> Prediction:
         """Contrato independiente de SQLAlchemy, HTTP y scikit-learn."""
 
 
 class PredictorLineal(PredictorCarga):
-    def predecir(self, historial, meta=None):
+    def predecir(self, historial):
         base = {
             "semanas_observadas": len(historial),
             "historial": historial,
@@ -28,11 +27,6 @@ class PredictorLineal(PredictorCarga):
         def result(state, message, **values):
             return Prediction(estado=state, mensaje=message, **base, **values)
 
-        if meta is not None and historial and max(p["carga_kg"] for p in historial) >= meta:
-            return result(
-                "meta_alcanzada",
-                "Ya registraste esta carga con las repeticiones comparadas. Es un logro histórico, no una indicación de aumentar el peso.",
-            )
         if len(historial) < 4:
             return result(
                 "historial_insuficiente",
@@ -68,7 +62,7 @@ class PredictorLineal(PredictorCarga):
         if slope <= 0:
             return result(
                 "sin_tendencia_positiva",
-                "No aparece una tendencia positiva. Se conserva el historial sin estimar una fecha de logro.",
+                "El historial no muestra una tendencia de carga ascendente.",
                 pendiente_kg_semana=round(slope, 4),
                 **metrics,
             )
@@ -76,7 +70,7 @@ class PredictorLineal(PredictorCarga):
         if slope < 0.05:
             return result(
                 "no_estimable",
-                "No estimable con suficiente fiabilidad: la variación es demasiado pequeña para calcular un plazo útil.",
+                "No estimable con suficiente fiabilidad: la variación semanal es demasiado pequeña.",
                 **metrics,
             )
         if mae > max(2.0, float(np.median(y)) * 0.10):
@@ -91,35 +85,20 @@ class PredictorLineal(PredictorCarga):
                 "No estimable con suficiente fiabilidad: la regresión no mejora suficientemente la referencia de repetir la última carga.",
                 **metrics,
             )
-        last = int(x[-1, 0])
-        fitted = float(model.predict([[last]])[0])
-        eta = round((meta - fitted) / slope, 8) if meta is not None else None
-        if eta is not None and (not math.isfinite(eta) or eta <= 0 or eta > MAX_WEEKS):
+        next_week = int(x[-1, 0]) + 1
+        next_load = float(model.predict([[next_week]])[0])
+        if not math.isfinite(next_load) or not 0 <= next_load <= MAX_LOAD:
             return result(
                 "no_estimable",
-                "No estimable con suficiente fiabilidad: la meta queda fuera del horizonte de hasta doce semanas, o el ajuste no permite fecharla.",
+                "La estimación de la próxima semana queda fuera del rango de cargas del sistema.",
                 **metrics,
             )
-        horizon = max(4, math.ceil(eta)) if eta is not None else 4
-        projection = [
-            {"semana": w, "carga_kg": round(float(model.predict([[w]])[0]), 2)}
-            for w in range(last, last + horizon + 1)
-        ]
-        if any(
-            not math.isfinite(p["carga_kg"]) or not 0 <= p["carga_kg"] <= MAX_LOAD
-            for p in projection
-        ):
-            return result(
-                "no_estimable",
-                "No estimable con suficiente fiabilidad: la proyección sale del rango operativo de 0 a 600 kg.",
-                **metrics,
-            )
+        next_load = round(next_load, 2)
         return result(
             "estimado",
-            "La tendencia supera las comprobaciones temporales del proyecto. Es una estimación del historial, no una indicación de cuánto levantar.",
+            "Estimación para la semana siguiente al último registro comparable.",
             pendiente_kg_semana=round(slope, 4),
-            siguiente_carga_kg=projection[1]["carga_kg"],
-            semanas_hasta_meta=round(eta, 2) if eta is not None else None,
-            proyeccion=projection,
+            siguiente_carga_kg=next_load,
+            proyeccion=[{"semana": next_week, "carga_kg": next_load}],
             **metrics,
         )

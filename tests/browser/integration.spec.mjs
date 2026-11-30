@@ -74,10 +74,12 @@ test('el frontend registra perfil y sesiones reales y consulta una predicción p
   ]);
   expect(analysisResponse.status()).toBe(200);
   const analysis = await analysisResponse.json();
-  expect(analysis.modelo_version).toBe('lineal_comparable_v2');
+  expect(analysis.modelo_version).toBe('lineal_semanal_v3');
   expect(analysis.repeticiones_analizadas).toBe(8);
   expect(analysis.error_mae_kg).toBe(0);
   expect(analysis.validaciones_temporales).toBe(3);
+  expect(analysis.proyeccion).toEqual([{ semana: 5, carga_kg: 42 }]);
+  expect(analysis.semanas_hasta_meta).toBeNull();
   await expect(page.getByRole('heading', { name: '2. Historial y predicción disponible' })).toBeVisible();
   await expect(page.getByText('42 kg', { exact: true })).toBeVisible();
   await page.reload();

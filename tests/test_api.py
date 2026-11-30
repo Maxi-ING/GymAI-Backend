@@ -88,12 +88,24 @@ def test_prediction_and_stored_overview(client, member):
     )
     assert result.status_code == 200, result.text
     assert result.json()["siguiente_carga_kg"] == 48
-    assert result.json()["modelo_version"] == "lineal_comparable_v2"
+    assert result.json()["modelo_version"] == "lineal_semanal_v3"
     assert result.json()["repeticiones_analizadas"] == 8
     overview = client.get("/inicio", headers=member).json()
     assert overview["ultimo_analisis"]["resultado"] == result.json()
     assert overview["rendimiento"][0]["sesiones"] == 8
     assert overview["metas"][0]["avance_porcentaje"] == 92
+    assert result.json()["proyeccion"] == [{"semana": 8, "carga_kg": 48}]
+    assert result.json()["semanas_hasta_meta"] is None
+    for target, state in [(100, "pendiente"), (40, "alcanzada")]:
+        other_goal = client.post(
+            "/metas", headers=member, json={"ejercicio_id": 1, "carga_objetivo_kg": target}
+        ).json()
+        assert other_goal["estado"] == state
+        analysis = client.post(
+            "/analisis", headers=member, json={"ejercicio_id": 1, "meta_id": other_goal["id"]}
+        )
+        assert analysis.status_code == 200
+        assert analysis.json() == result.json()
     assert (
         client.post(
             "/analisis", headers=member, json={"ejercicio_id": 2, "meta_id": goal["id"]}
