@@ -87,29 +87,27 @@ GET `/metas`: lista de `{ "id": 2, "ejercicio_id": 1, "carga_objetivo_kg": 50, "
 
 POST `/metas`: `{ "ejercicio_id": 1, "carga_objetivo_kg": 50, "repeticiones_objetivo": 8 }`; devuelve la meta creada (201). Se admiten varias metas del mismo ejercicio; se selecciona una para analizar.
 
-POST `/analisis`: `{ "ejercicio_id": 1, "meta_id": 2, "repeticiones": 8 }`. `meta_id` es opcional: sin meta, analizar tendencia sin estimar semanas hasta el objetivo. Validar que la meta pertenece a la cuenta y al ejercicio seleccionado.
+POST `/analisis`: `{ "ejercicio_id": 1, "meta_id": 2, "repeticiones": 8 }`. `meta_id` es opcional: sin meta, analizar la misma tendencia sin asociarla a un objetivo. Validar que la meta pertenece a la cuenta y al ejercicio seleccionado.
 
 ```json
 {
   "estado": "estimado",
-  "mensaje": "La tendencia estimada es positiva.",
+  "mensaje": "Estimación para la semana siguiente al último registro comparable.",
   "semanas_observadas": 8,
-  "modelo_version": "lineal_comparable_v2",
+  "modelo_version": "lineal_semanal_v3",
   "repeticiones_analizadas": 8,
   "error_mae_kg": 0,
   "error_referencia_kg": 2,
   "validaciones_temporales": 6,
   "pendiente_kg_semana": 2,
   "siguiente_carga_kg": 48,
-  "semanas_hasta_meta": 2,
+  "semanas_hasta_meta": null,
   "historial": [
     { "semana": 0, "carga_kg": 32 },
     { "semana": 7, "carga_kg": 46 }
   ],
   "proyeccion": [
-    { "semana": 7, "carga_kg": 46 },
-    { "semana": 8, "carga_kg": 48 },
-    { "semana": 9, "carga_kg": 50 }
+    { "semana": 8, "carga_kg": 48 }
   ]
 }
 ```
@@ -119,12 +117,14 @@ El historial de este ejemplo está abreviado. `semana` representa intervalos de 
 | Estado                   | Comportamiento                                                           |
 | ------------------------ | ------------------------------------------------------------------------ |
 | `historial_insuficiente` | Sin proyección; indica cuántas semanas se observaron.                    |
-| `meta_alcanzada`         | Informa cumplimiento; sin fecha futura de logro.                         |
-| `sin_tendencia_positiva` | Informa tendencia nula o negativa; sin fecha de logro.                   |
+| `meta_alcanzada`         | Estado legado de análisis guardados; las metas actuales se consultan aparte.                         |
+| `sin_tendencia_positiva` | Informa tendencia nula o negativa; conserva el historial.                   |
 | `no_estimable`          | No estimable con suficiente fiabilidad; conserva historial y mensaje por reglas. |
-| `estimado`               | Devuelve tendencia y proyección. Sin meta, `semanas_hasta_meta` es null. |
+| `estimado`               | Devuelve un punto para la semana siguiente al último registro comparable. |
 
-El MAE se calcula prediciendo cada semana posterior con un ajuste que usa solo el pasado y se compara con repetir la última carga. Se rechazan huecos >4 semanas, historia sin actualizar >28 días, pendiente positiva <0,05 kg/semana, MAE >max(2 kg, 10 % de la carga mediana), error >1,1 × referencia +0,1 kg, meta a >12 semanas o curva fuera de 0–600 kg. Son límites operativos del curso y no una garantía de exactitud. Los resultados históricos sin `modelo_version` conservan su significado anterior.
+El MAE se calcula prediciendo cada semana posterior con un ajuste que usa solo el pasado y se compara con repetir la última carga. Se rechazan huecos >4 semanas, historia sin actualizar >28 días, pendiente positiva <0,05 kg/semana, MAE >max(2 kg, 10 % de la carga mediana), error >1,1 × referencia +0,1 kg o estimación fuera de 0–600 kg. Son límites operativos del curso y no una garantía de exactitud. Los resultados históricos sin `modelo_version` conservan su significado anterior.
+
+La meta no cambia la estimación de un mismo grupo comparable. El campo `semanas_hasta_meta` es null en las respuestas nuevas y se conserva para leer análisis anteriores.
 
 Para estados sin estimación: `siguiente_carga_kg` y `semanas_hasta_meta` son null; `proyeccion` es `[]`. `pendiente_kg_semana` puede ser null si no se ajusta el modelo. La interfaz distingue estos estados y no muestra una estimación anterior cuando una nueva solicitud falla.
 

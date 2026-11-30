@@ -24,7 +24,7 @@ PostgreSQL conserva ocho tablas de negocio en el esquema `gym_app`, con claves f
 
 La regresión lineal compara el **mismo ejercicio y número de repeticiones**, utilizando máximos semanales y al menos cuatro semanas observadas. Evalúa el error con validación temporal y lo compara con repetir la última carga conocida.
 
-Solo publica proyecciones si el historial y el error cumplen las reglas operativas: horizonte de meta de hasta doce semanas y cargas dentro de 0–600 kg. Cuando no puede estimar con suficiente fiabilidad, devuelve el motivo. Los mensajes se generan mediante reglas, sin agentes ni IA generativa. Las estimaciones son orientativas y no garantizan resultados deportivos.
+Cuando el historial y el error cumplen las reglas operativas, publica una estimación para la semana siguiente al último registro comparable. El estado de la meta se calcula con cargas observadas. Cuando no puede estimar con suficiente fiabilidad, devuelve el motivo. Los mensajes se generan mediante reglas, sin agentes ni IA generativa. Las estimaciones son orientativas y no garantizan resultados deportivos.
 
 ## Ejecutar localmente
 
