@@ -4,6 +4,19 @@ API de **FastAPI, SQLAlchemy y PostgreSQL** para cuentas, entrenamientos, indica
 
 [Aplicación](https://gym-frontend-beta-eight.vercel.app/) · [Swagger](https://gym-ai-backend-2ne5.onrender.com/docs) · [Estado de la API](https://gym-ai-backend-2ne5.onrender.com/health) · [Frontend](https://github.com/Maxi-ING/Gym-Frontend)
 
+## Acceso de prueba
+
+Abre la [aplicación en Vercel](https://gym-frontend-beta-eight.vercel.app/) y elige una opción en la pantalla de inicio de sesión.
+
+| Rol             | Acceso de prueba                   | Módulos con acceso                                                                               |
+| --------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Socio / Usuario | **Explorar demo**                  | Panel de progreso, Entrenamiento, Análisis y metas, Perfil y Configuración                       |
+| Administrador   | **Explorar demo de administrador** | Panel de administración, Usuarios, Gestión de entrenamientos, Ejercicios, Perfil y Configuración |
+
+Las demos se abren sin correo ni contraseña. Usan datos de ejemplo que se reinician al recargar la página.
+
+Para probar el inicio de sesión y los permisos de la API con PostgreSQL, registra un socio desde el frontend local y crea un administrador local con el comando de la sección siguiente.
+
 ## Ejecutar localmente
 
 Requiere **Python 3.12** y **PostgreSQL**. Docker es opcional.
