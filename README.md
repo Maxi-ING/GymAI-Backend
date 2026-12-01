@@ -6,16 +6,16 @@ API de **FastAPI, SQLAlchemy y PostgreSQL** para cuentas, entrenamientos, indica
 
 ## Acceso de prueba
 
-Abre la [aplicación en Vercel](https://gym-frontend-beta-eight.vercel.app/) y elige una opción en la pantalla de inicio de sesión.
+Abre la [aplicación publicada](https://gym-frontend-beta-eight.vercel.app/) y selecciona **Iniciar sesión**. Estas cuentas de exposición usan la API de producción y guardan los datos en PostgreSQL.
 
-| Rol             | Acceso de prueba                   | Módulos con acceso                                                                               |
-| --------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Socio / Usuario | **Explorar demo**                  | Panel de progreso, Entrenamiento, Análisis y metas, Perfil y Configuración                       |
-| Administrador   | **Explorar demo de administrador** | Panel de administración, Usuarios, Gestión de entrenamientos, Ejercicios, Perfil y Configuración |
+| Usuario   | Correo electrónico                   | Rol           | Contraseña                 | Módulos con acceso                                                               |
+| --------- | ------------------------------------ | ------------- | -------------------------- | -------------------------------------------------------------------------------- |
+| Alexander | `expo-fit-20261201-278f@example.com` | Socio         | Archivo privado del equipo | Inicio y progreso, Entrenamiento, Análisis y metas, Perfil y Configuración       |
+| Maximo    | `expo-maximo-6ad770@example.com`     | Administrador | Archivo privado del equipo | Resumen, Usuarios, Gestión de entrenamientos, Ejercicios, Perfil y Configuración |
 
-Las demos se abren sin correo ni contraseña. Usan datos de ejemplo que se reinician al recargar la página.
+Alexander tiene un perfil completo, entrenamientos de ocho semanas y metas de ejemplo. Maximo puede consultar su ficha y su historial desde **Usuarios**. Las contraseñas se entregan al equipo en privado.
 
-Para probar el inicio de sesión y los permisos de la API con PostgreSQL, registra un socio desde el frontend local y crea un administrador local con el comando de la sección siguiente.
+**Explorar demo** y **Explorar demo de administrador** abren modos separados con datos ficticios que se reinician al recargar.
 
 ## Ejecutar localmente
 
