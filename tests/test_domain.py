@@ -79,16 +79,16 @@ def test_weekly_preprocessing_preserves_gaps_and_maximum():
     assert points == [{"semana": 0, "carga_kg": 32.0}, {"semana": 3, "carga_kg": 40.0}]
 
 
-def test_prediction_known_example_and_no_goal():
+def test_prediction_returns_one_point_after_the_last_observed_week():
     points = [{"semana": i, "carga_kg": 32 + i * 2} for i in range(8)]
-    result = PredictorLineal().predecir(points, 50)
+    result = PredictorLineal().predecir(points)
     assert result.siguiente_carga_kg == 48
-    assert result.semanas_hasta_meta == 2
+    assert result.semanas_hasta_meta is None
+    assert [(p.semana, p.carga_kg) for p in result.proyeccion] == [(8, 48)]
     assert result.pendiente_kg_semana == 2
     assert result.error_mae_kg == 0
     assert result.error_referencia_kg == 2
     assert result.validaciones_temporales == 6
-    assert PredictorLineal().predecir(points).semanas_hasta_meta is None
 
 
 def test_repetition_groups_do_not_mix_heavier_low_rep_records():
@@ -101,21 +101,20 @@ def test_repetition_groups_do_not_mix_heavier_low_rep_records():
 
 
 @pytest.mark.parametrize(
-    "loads, weeks, target",
+    "loads, weeks",
     [
-        ([40, 40.1, 40, 40.1], [0, 1, 2, 3], 100),
-        ([550, 560, 570, 580], [0, 1, 2, 3], None),
-        ([30, 32, 34, 36], [0, 1, 2, 3], 100),
-        ([30, 40, 30, 40], [0, 1, 2, 3], None),
-        ([30, 32, 34, 36], [0, 1, 10, 11], None),
+        ([40, 40.1, 40, 40.1], [0, 1, 2, 3]),
+        ([570, 580, 590, 600], [0, 1, 2, 3]),
+        ([30, 40, 30, 40], [0, 1, 2, 3]),
+        ([30, 32, 34, 36], [0, 1, 10, 11]),
     ],
 )
-def test_unreliable_results_never_publish_a_curve_or_eta(loads, weeks, target):
+def test_unreliable_results_preserve_history_without_an_estimate(loads, weeks):
     result = PredictorLineal().predecir(
-        [{"semana": week, "carga_kg": load} for week, load in zip(weeks, loads, strict=True)],
-        target,
+        [{"semana": week, "carga_kg": load} for week, load in zip(weeks, loads, strict=True)]
     )
     assert result.estado == "no_estimable"
+    assert len(result.historial) == len(loads)
     assert result.proyeccion == []
     assert result.siguiente_carga_kg is None and result.semanas_hasta_meta is None
 
@@ -136,18 +135,15 @@ def test_old_analysis_json_still_loads_without_claiming_a_new_model_version():
 
 
 @pytest.mark.parametrize(
-    "loads,target,state",
+    "loads,state",
     [
-        ([30], None, "historial_insuficiente"),
-        ([30], 20, "meta_alcanzada"),
-        ([30, 30, 30, 30], 40, "sin_tendencia_positiva"),
-        ([40, 38, 36, 34], 50, "sin_tendencia_positiva"),
+        ([30], "historial_insuficiente"),
+        ([30, 30, 30, 30], "sin_tendencia_positiva"),
+        ([40, 38, 36, 34], "sin_tendencia_positiva"),
     ],
 )
-def test_prediction_states(loads, target, state):
-    result = PredictorLineal().predecir(
-        [{"semana": i, "carga_kg": v} for i, v in enumerate(loads)], target
-    )
+def test_prediction_states(loads, state):
+    result = PredictorLineal().predecir([{"semana": i, "carga_kg": v} for i, v in enumerate(loads)])
     assert result.estado == state
     assert not result.proyeccion
     assert result.semanas_hasta_meta is None
@@ -155,7 +151,7 @@ def test_prediction_states(loads, target, state):
 
 def test_service_uses_a_substitute_predictor_without_training():
     class FakePredictor(PredictorCarga):
-        def predecir(self, historial, meta=None):
+        def predecir(self, historial):
             return Prediction(
                 estado="historial_insuficiente", mensaje="Prueba", semanas_observadas=len(historial)
             )

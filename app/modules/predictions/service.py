@@ -120,21 +120,21 @@ class PredictionService:
             raise HTTPException(403, "La administración no ejecuta el modelo.")
         if not self.repository.exercise(data.ejercicio_id):
             raise HTTPException(404, "Ejercicio no disponible.")
-        goal = None
+        repetitions = data.repeticiones
         if data.meta_id is not None:
             goal = self.repository.goal(user.id, data.meta_id, data.ejercicio_id)
             if goal is None:
                 raise HTTPException(404, "Meta no disponible para este ejercicio y cuenta.")
-        repetitions = data.repeticiones
-        if goal is not None and goal.repeticiones_objetivo is not None:
-            if repetitions is not None and repetitions != goal.repeticiones_objetivo:
-                raise HTTPException(
-                    422, "Las repeticiones del análisis deben coincidir con las de la meta."
-                )
-            repetitions = goal.repeticiones_objetivo
+            if goal.repeticiones_objetivo is not None:
+                if repetitions is not None and repetitions != goal.repeticiones_objetivo:
+                    raise HTTPException(
+                        422,
+                        "Las repeticiones del análisis deben coincidir con las de la meta.",
+                    )
+                repetitions = goal.repeticiones_objetivo
         rows = self.repository.rows(user.id, data.ejercicio_id)
         history, repetitions = comparable_loads(rows, repetitions)
-        result = self.predictor.predecir(history, float(goal.carga_objetivo_kg) if goal else None)
+        result = self.predictor.predecir(history)
         result = result.model_copy(update={"repeticiones_analizadas": repetitions})
         if result.estado == "estimado" and max(
             row.fecha for row in rows if row.repeticiones == repetitions
@@ -144,7 +144,6 @@ class PredictionService:
                     "estado": "no_estimable",
                     "mensaje": "No estimable con suficiente fiabilidad: el último registro comparable tiene más de cuatro semanas. Añade sesiones recientes.",
                     "siguiente_carga_kg": None,
-                    "semanas_hasta_meta": None,
                     "proyeccion": [],
                 }
             )

@@ -52,7 +52,7 @@ El asesor de rendimiento ya no detecta claves foráneas sin índice. Avisos de �
 
 La cuenta `demo.gimnasio@example.com`, llamada **Demo Gimnasio**, contiene datos ficticios para explicar el funcionamiento: ocho sesiones semanales, tres ejercicios por sesión, dos mediciones y una meta de press de banca de 50 kg. La carga de press progresa de 32 a 46 kg en incrementos de 2 kg por semana. Las credenciales se entregan en privado, nunca en el repositorio.
 
-El usuario demostrativo debe mostrar 8 sesiones, 24 registros y volumen acumulado de 28 584 kg. Si el último registro comparable tiene como máximo 28 días de antigüedad, el predictor lineal debería estimar la siguiente carga en 48 kg y aproximadamente dos semanas hasta 50 kg. Es un ejemplo matemático construido, no evidencia de precisión del modelo con deportistas reales ni una recomendación sobre cuánto levantar.
+El usuario demostrativo debe mostrar 8 sesiones, 24 registros y volumen acumulado de 28 584 kg. Si el último registro comparable tiene como máximo 28 días de antigüedad, el predictor lineal debería estimar la siguiente carga en 48 kg. La meta de 50 kg se compara por separado con los 46 kg observados. Es un ejemplo matemático construido, no evidencia de precisión del modelo con deportistas reales ni una recomendación sobre cuánto levantar.
 
 Recorrido: iniciar sesión → Inicio → revisar calendario y rendimiento → Entrenamiento → consultar historial → Análisis → seleccionar press de banca y meta → ejecutar análisis → recargar Inicio. Con el administrador, revisar Usuarios, el detalle de Demo Gimnasio y los entrenamientos.
 
