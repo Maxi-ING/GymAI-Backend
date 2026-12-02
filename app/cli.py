@@ -49,7 +49,7 @@ def create_admin(db, data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Preparación inicial de FitAnalytics AI")
+    parser = argparse.ArgumentParser(description="Preparación inicial de FitAnalytics")
     parser.add_argument("command", choices=["seed-catalog", "create-admin"])
     parser.add_argument("--nombre")
     parser.add_argument("--correo")
