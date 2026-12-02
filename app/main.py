@@ -13,7 +13,7 @@ from app.modules.users.router import router as users_router
 
 settings = get_settings()
 app = FastAPI(
-    title="FitAnalytics AI",
+    title="FitAnalytics",
     version="0.2.0",
     description="API del gimnasio. Login JSON; pega el token Bearer en Authorize.",
 )
